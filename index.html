@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nitin & Akanksha - Wedding Invitation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-blush: #f9eff1;
+      --bg-card: #fffdfd;
+      --burgundy: #7a1c32;
+      --burgundy-deep: #591122;
+      --rose-soft: #e7cfd5;
+      --text-dark: #2c161c;
+      --text-muted: #6e535b;
+      --stripe: rgba(122, 28, 50, 0.045);
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      color: var(--text-dark);
+      background-color: var(--bg-blush);
+      background-image:
+        linear-gradient(to right, transparent calc(50% - 0.5px), rgba(122, 28, 50, 0.12) 50%, transparent calc(50% + 0.5px)),
+        repeating-linear-gradient(
+          -35deg,
+          var(--stripe),
+          var(--stripe) 10px,
+          transparent 10px,
+          transparent 24px
+        );
+      min-height: 100vh;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slowSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    @keyframes softPulse {
+      0%, 100% {
+        box-shadow: 0 8px 20px rgba(122, 28, 50, 0.25);
+        transform: scale(1);
+      }
+      50% {
+        box-shadow: 0 12px 28px rgba(122, 28, 50, 0.38);
+        transform: scale(1.02);
+      }
+    }
+
+    @keyframes secPop {
+      0% { transform: scale(1.14); color: var(--burgundy-deep); }
+      100% { transform: scale(1); color: var(--burgundy); }
+    }
+
+    @keyframes petalFall {
+      0% {
+        transform: translate3d(0, -10vh, 0) rotate(0deg) scale(0.85);
+        opacity: 0;
+      }
+      12% { opacity: 0.75; }
+      85% { opacity: 0.65; }
+      100% {
+        transform: translate3d(var(--drift-x, 32px), 105vh, 0) rotate(var(--spin-deg, 280deg)) scale(1);
+        opacity: 0;
+      }
+    }
+
+    @keyframes detailReveal {
+      from {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .petal-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      overflow: hidden;
+    }
+
+    .petal {
+      position: absolute;
+      top: -24px;
+      font-size: 1rem;
+      color: var(--burgundy);
+      animation: petalFall var(--dur, 6.5s) linear forwards;
+      will-change: transform, opacity;
+    }
+
+    .music-bar {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 253, 253, 0.94);
+      border: 1px solid var(--rose-soft);
+      border-radius: 999px;
+      padding: 6px 12px;
+      box-shadow: 0 6px 18px rgba(89, 17, 34, 0.1);
+      backdrop-filter: blur(6px);
+      transition: transform 0.25s var(--ease-smooth), box-shadow 0.25s var(--ease-smooth);
+    }
+
+    .music-bar:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(89, 17, 34, 0.14);
+    }
+
+    .music-track {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 0.95rem;
+      color: var(--burgundy-deep);
+      max-width: 170px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .music-bar.playing .music-track::before {
+      content: "";
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--burgundy);
+      margin-right: 6px;
+      vertical-align: middle;
+      animation: gentleFloat 1.2s ease-in-out infinite;
+    }
+
+    .music-btn {
+      background: var(--burgundy);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.2s var(--ease-smooth), background-color 0.2s ease;
+    }
+
+    .music-btn:hover { background: var(--burgundy-deep); transform: scale(1.05); }
+    .music-btn:active { transform: scale(0.96); }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 28px 18px 64px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--rose-soft);
+      border-radius: 24px;
+      padding: 36px 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 12px 32px rgba(89, 17, 34, 0.06);
+      text-align: center;
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.75s var(--ease-smooth), transform 0.75s var(--ease-smooth), box-shadow 0.3s var(--ease-smooth);
+    }
+
+    .card.in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .card.in-view:hover {
+      box-shadow: 0 16px 38px rgba(89, 17, 34, 0.09);
+    }
+
+    .eyebrow {
+      font-size: 0.7rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .script-title {
+      font-family: 'Alex Brush', cursive;
+      font-size: 3.1rem;
+      font-weight: 400;
+      color: var(--burgundy);
+      line-height: 1.15;
+    }
+
+    .serif-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.75rem;
+      font-weight: 600;
+      color: var(--burgundy-deep);
+      margin-bottom: 12px;
+    }
+
+    .cover {
+      min-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      text-align: center;
+    }
+
+    .cover > * {
+      opacity: 0;
+      animation: fadeUp 0.85s var(--ease-smooth) forwards;
+    }
+    .cover > *:nth-child(1) { animation-delay: 0.08s; }
+    .cover > *:nth-child(2) { animation-delay: 0.2s; }
+    .cover > *:nth-child(3) { animation-delay: 0.34s; }
+    .cover > *:nth-child(4) { animation-delay: 0.46s; }
+    .cover > *:nth-child(5) { animation-delay: 0.58s; }
+    .cover > *:nth-child(6) { animation-delay: 0.7s; }
+
+    .monogram-ring {
+      position: relative;
+      width: 168px;
+      height: 168px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 18px auto 22px;
+      background: rgba(255, 253, 253, 0.75);
+      animation: gentleFloat 4.2s ease-in-out infinite;
+    }
+
+    .monogram-ring::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1px dashed rgba(122, 28, 50, 0.4);
+      animation: slowSpin 28s linear infinite;
+    }
+
+    .monogram {
+      position: relative;
+      z-index: 1;
+      font-family: 'Alex Brush', cursive;
+      font-size: 3.6rem;
+      color: var(--burgundy);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .monogram span.amp {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.5rem;
+      color: rgba(122, 28, 50, 0.5);
+      margin: 0 2px;
+    }
+
+    .date-pill {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.15rem;
+      letter-spacing: 0.25em;
+      color: var(--text-muted);
+      margin: 10px 0 26px;
+    }
+
+    .btn-primary {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--burgundy), var(--burgundy-deep));
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 30px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(122, 28, 50, 0.25);
+      transition: transform 0.22s var(--ease-smooth), box-shadow 0.22s var(--ease-smooth);
+      text-decoration: none;
+    }
+
+    #open-btn {
+      animation: softPulse 2.8s ease-in-out infinite;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 12px 24px rgba(122, 28, 50, 0.34);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .btn-secondary {
+      display: inline-block;
+      background: transparent;
+      color: var(--burgundy);
+      border: 1px solid var(--burgundy);
+      border-radius: 999px;
+      padding: 10px 22px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-decoration: none;
+      margin-top: 12px;
+      transition: transform 0.22s var(--ease-smooth), background-color 0.22s ease, color 0.22s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--burgundy);
+      color: #fff;
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.97);
+    }
+
+    .sound-note {
+      margin-top: 14px;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    #invitation-body.locked { display: none; }
+
+    .parents {
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .parents strong { color: var(--text-dark); font-weight: 600; }
+
+    .amp-divider {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.6rem;
+      color: var(--burgundy);
+      margin: 14px 0;
+      display: inline-block;
+      animation: gentleFloat 3.4s ease-in-out infinite;
+    }
+
+    .poem {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.25rem;
+      font-style: italic;
+      color: var(--text-dark);
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--rose-soft);
+    }
+
+    .scratch-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 360px;
+      height: 190px;
+      margin: 16px auto 10px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--rose-soft);
+    }
+
+    .scratch-under {
+      position: absolute;
+      inset: 0;
+      background: #fdf5f7;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .scratch-under .invite-tag {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.45rem;
+      font-weight: 600;
+      color: var(--burgundy);
+    }
+
+    .scratch-under .meta {
+      font-size: 0.82rem;
+      color: var(--text-dark);
+      margin-top: 4px;
+    }
+
+    canvas#scratch-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .time-box {
+      background: var(--bg-blush);
+      border: 1px solid var(--rose-soft);
+      border-radius: 14px;
+      padding: 14px 6px;
+      transition: transform 0.25s var(--ease-smooth), border-color 0.25s ease;
+    }
+
+    .time-box:hover {
+      transform: translateY(-3px);
+      border-color: var(--burgundy);
+    }
+
+    .time-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      font-weight: 600;
+      color: var(--burgundy);
+      line-height: 1.1;
+      display: inline-block;
+    }
+
+    .time-num.tick {
+      animation: secPop 0.35s var(--ease-smooth);
+    }
+
+    .time-label {
+      font-size: 0.62rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .hold-btn {
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+      background: var(--bg-blush);
+      border: 1px solid var(--rose-soft);
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 12px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--burgundy);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.2s var(--ease-smooth), border-color 0.2s ease;
+    }
+
+    .hold-btn:hover {
+      border-color: var(--burgundy);
+      transform: translateY(-1px);
+    }
+
+    .hold-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: rgba(122, 28, 50, 0.16);
+      transition: width 0.05s linear;
+      pointer-events: none;
+    }
+
+    .reveal-detail {
+      display: none;
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #fdf6f8;
+      border: 1px solid var(--rose-soft);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.15rem;
+      color: var(--text-dark);
+    }
+
+    .reveal-detail.shown {
+      display: block;
+      animation: detailReveal 0.42s var(--ease-smooth) forwards;
+    }
+
+    .timeline-item {
+      text-align: left;
+      padding: 18px;
+      border-radius: 16px;
+      background: var(--bg-blush);
+      border: 1px solid var(--rose-soft);
+      margin-top: 14px;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.65s var(--ease-smooth), transform 0.65s var(--ease-smooth), border-color 0.25s ease, box-shadow 0.25s ease;
+      transition-delay: var(--stagger, 0ms);
+    }
+
+    .timeline-item.in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .timeline-item.in-view:hover {
+      transform: translateY(-3px);
+      border-color: rgba(122, 28, 50, 0.35);
+      box-shadow: 0 8px 20px rgba(89, 17, 34, 0.06);
+    }
+
+    .timeline-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--burgundy-deep);
+      margin: 4px 0;
+    }
+
+    .timeline-when {
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--burgundy);
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .timeline-desc {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.1rem;
+      color: var(--text-muted);
+    }
+
+    .form-group { text-align: left; margin-bottom: 14px; }
+
+    label {
+      display: block;
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--rose-soft);
+      background: #fff;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.85rem;
+      color: var(--text-dark);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--burgundy);
+      box-shadow: 0 0 0 3px rgba(122, 28, 50, 0.1);
+    }
+
+    textarea { min-height: 84px; resize: vertical; }
+    .hp-field { position: absolute; left: -9999px; }
+
+    .sync-status {
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: var(--burgundy-deep);
+      min-height: 1.2em;
+    }
+
+    .responses-list { margin-top: 20px; text-align: left; }
+
+    .response-item {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--bg-blush);
+      border: 1px solid var(--rose-soft);
+      margin-bottom: 10px;
+      font-size: 0.82rem;
+      animation: fadeUp 0.45s var(--ease-smooth) forwards;
+    }
+
+    .response-item strong { color: var(--burgundy-deep); }
+    .footer-sign { margin-top: 28px; text-align: center; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .card, .timeline-item, .cover > * {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="petal-layer" id="petal-layer" aria-hidden="true"></div>
+
+  <div class="music-bar" id="music-bar" role="region" aria-label="Background Music">
+    <span class="music-track" id="music-label">♫ Ullam Paadum</span>
+    <button type="button" class="music-btn" id="toggle-music-btn">Play</button>
+  </div>
+
+  <!-- Place your song file as ullam-paadum.mp3 in this same folder -->
+  <audio id="bg-audio" loop preload="metadata">
+    <source src="ullam-paadum.mp3" type="audio/mpeg" />
+    <source src="ullam-paadum-melody.wav" type="audio/wav" />
+  </audio>
+
+  <section class="cover" id="cover">
+    <p class="eyebrow">The Wedding Of</p>
+    <div class="monogram-ring" aria-hidden="true">
+      <div class="monogram">
+        <span>N</span>
+        <span class="amp">&</span>
+        <span>A</span>
+      </div>
+    </div>
+    <h1 class="script-title">Nitin & Akanksha</h1>
+    <p class="date-pill">27 · 01 · 2027</p>
+    <button type="button" class="btn-primary" id="open-btn">Tap to Open Invitation</button>
+    <p class="sound-note">Best experienced with sound on • Ullam Paadum</p>
+  </section>
+
+  <main class="container locked" id="invitation-body">
+    <section class="card">
+      <p class="eyebrow">Shubh Vivah</p>
+      <p class="sound-note" style="margin-top: 0; margin-bottom: 18px;">
+        We are honored to welcome you to the wedding ceremony of
+      </p>
+
+      <h2 class="script-title" style="font-size: 2.7rem;">Nitin</h2>
+      <p class="parents">Son of <strong>Ramanlal Panjabi</strong> & <strong>Surekha Panjabi</strong></p>
+
+      <div class="amp-divider">&</div>
+
+      <h2 class="script-title" style="font-size: 2.7rem;">Akanksha</h2>
+      <p class="parents">Daughter of <strong>Avinash Manekar</strong> & <strong>Savita Manekar</strong></p>
+
+      <p class="poem">
+        Like morning light across still waters,<br />
+        two hearts step forward into one shared dawn.<br />
+        As Nitin & Akanksha begin their lifelong journey<br />
+        in grace, devotion, and tender companionship,<br />
+        your presence and blessings make the melody complete.
+      </p>
+
+      <a href="#scratch-section" class="btn-secondary">Scroll</a>
+    </section>
+
+    <section class="card" id="scratch-section">
+      <h2 class="serif-heading">Scratch to Reveal</h2>
+      <div class="scratch-wrap">
+        <div class="scratch-under">
+          <span style="color: var(--burgundy); font-size: 1.2rem;">♥</span>
+          <div class="invite-tag">You’re Invited!</div>
+          <div class="meta"><strong>27th Jan 2027</strong> • Wednesday • 10:05 AM</div>
+          <div class="meta">Shri Balkrishna Mangalam, Yavatmal</div>
+          <button type="button" class="btn-secondary" id="save-date-btn">Save the Date (.ics)</button>
+        </div>
+        <canvas id="scratch-canvas" width="360" height="190"></canvas>
+      </div>
+      <p class="sound-note" id="scratch-hint">Scratch the card to unlock</p>
+    </section>
+
+    <section class="card">
+      <h2 class="serif-heading">Counting Down to Forever</h2>
+      <div class="countdown-grid" id="countdown">
+        <div class="time-box"><div class="time-num" id="cd-days">--</div><div class="time-label">Days</div></div>
+        <div class="time-box"><div class="time-num" id="cd-hours">--</div><div class="time-label">Hours</div></div>
+        <div class="time-box"><div class="time-num" id="cd-mins">--</div><div class="time-label">Minutes</div></div>
+        <div class="time-box"><div class="time-num" id="cd-secs">--</div><div class="time-label">Seconds</div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <p class="eyebrow">Wedding Ceremonies</p>
+      <h2 class="serif-heading">Hold to Reveal</h2>
+
+      <button type="button" class="hold-btn" data-target="reveal-engagement">
+        <span class="hold-fill"></span>
+        <span>♥ Hold to Reveal Engagement Ceremony ♥</span>
+      </button>
+      <div class="reveal-detail" id="reveal-engagement">
+        <strong>Engagement Ceremony</strong> — Tue, Jan 26, 2027 • 12:00 PM<br />
+        Shri Balkrishna Mangalam, Arni Road, Yavatmal
+      </div>
+
+      <button type="button" class="hold-btn" data-target="reveal-haldi">
+        <span class="hold-fill"></span>
+        <span>♥ Hold to Reveal Haldi ♥</span>
+      </button>
+      <div class="reveal-detail" id="reveal-haldi">
+        <strong>Haldi</strong> — Tue, Jan 26, 2027 • Evening Onwards<br />
+        Shri Balkrishna Mangalam, Arni Road, Yavatmal
+      </div>
+
+      <button type="button" class="hold-btn" data-target="reveal-wedding">
+        <span class="hold-fill"></span>
+        <span>♥ Hold to Reveal Wedding Ceremony ♥</span>
+      </button>
+      <div class="reveal-detail" id="reveal-wedding">
+        <strong>Wedding Ceremony</strong> — Wed, Jan 27, 2027 • 10:05 AM<br />
+        Shri Balkrishna Mangalam, Arni Road, Wadgaon Road, Yavatmal
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="serif-heading">Program Timeline</h2>
+
+      <div class="timeline-item" style="--stagger: 0ms;">
+        <div class="timeline-when">01 • &#128141; Tue, Jan 26, 2027 • 12:00 PM</div>
+        <div class="timeline-title">Engagement Ceremony</div>
+        <div class="timeline-when" style="color: var(--text-muted);">Shri Balkrishna Mangalam, Arni Road, Yavatmal</div>
+        <p class="timeline-desc">Join us on Tuesday, 26th Jan 2027 at 12:00 PM for the engagement ceremony.</p>
+      </div>
+
+      <div class="timeline-item" style="--stagger: 120ms;">
+        <div class="timeline-when">02 • &#127803; Tue, Jan 26, 2027 • Evening Onwards</div>
+        <div class="timeline-title">Haldi</div>
+        <div class="timeline-when" style="color: var(--text-muted);">Shri Balkrishna Mangalam, Arni Road, Yavatmal</div>
+        <p class="timeline-desc">Join us on Tuesday, 26th Jan 2027 for the auspicious Haldi ceremony.</p>
+      </div>
+
+      <div class="timeline-item" style="--stagger: 240ms;">
+        <div class="timeline-when">03 • &#128330; Wed, Jan 27, 2027 • 10:05 AM</div>
+        <div class="timeline-title">Wedding Ceremony</div>
+        <div class="timeline-when" style="color: var(--text-muted);">Shri Balkrishna Mangalam, Arni Road, Wadgaon Road, Yavatmal</div>
+        <p class="timeline-desc">Your gracious presence is requested on Wednesday, 27th Jan 2027 at 10:05 AM to bless the couple.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <p class="eyebrow">Venue</p>
+      <h2 class="serif-heading">Shri Balkrishna Mangalam</h2>
+      <p style="font-size: 0.88rem; color: var(--text-muted);">
+        Arni Road, Behind Hotel Varenya Inn, Wadgaon Road, Yavatmal
+      </p>
+      <a
+        href="https://www.google.com/maps/search/?api=1&query=Shri+Balkrishna+Mangalam+Arni+Road+Wadgaon+Road+Yavatmal"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn-primary"
+        style="margin-top: 16px;"
+      >
+        View on Google Maps
+      </a>
+    </section>
+
+    <section class="card" id="rsvp-section">
+      <h2 class="serif-heading">RSVP</h2>
+      <p class="sound-note" style="margin-top: 0; margin-bottom: 18px;">
+        Kindly let us know if you can join us
+      </p>
+
+      <form id="rsvp-form">
+        <div class="form-group">
+          <label for="guest-name">Your Name</label>
+          <input id="guest-name" type="text" placeholder="Your full name" required />
+        </div>
+
+        <div class="form-group">
+          <label for="guest-email">Email</label>
+          <input id="guest-email" type="email" placeholder="you@example.com" required />
+        </div>
+
+        <div class="form-group">
+          <label for="guest-attending">Will You Be Attending?</label>
+          <select id="guest-attending" required>
+            <option value="">Select...</option>
+            <option value="Yes, gladly attending">Yes, gladly attending</option>
+            <option value="Regretfully decline">Regretfully decline</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="guest-count">Guests</label>
+          <select id="guest-count">
+            <option value="1" selected>1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="guest-message">Your Message</label>
+          <textarea id="guest-message" placeholder="Write your wishes for the couple..."></textarea>
+        </div>
+
+        <div class="hp-field">
+          <label for="website">Website</label>
+          <input id="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <button type="submit" class="btn-primary" style="width: 100%;">Send Response</button>
+        <p class="sync-status" id="rsvp-sync-status" role="status" aria-live="polite"></p>
+      </form>
+
+      <div class="responses-list" id="responses-container">
+        <p class="eyebrow" style="margin-top: 22px; margin-bottom: 10px;">Guest Responses</p>
+        <div id="responses-list-items"></div>
+      </div>
+    </section>
+
+    <div class="footer-sign">
+      <p class="poem" style="border-top: none; padding-top: 0; margin-top: 0;">
+        We can’t wait to celebrate with you!
+      </p>
+      <div class="script-title" style="font-size: 2.6rem; margin-top: 6px;">Nitin & Akanksha</div>
+      <p class="date-pill" style="margin-top: 6px;">27 · 01 · 2027 · YAVATMAL</p>
+    </div>
+  </main>
+
+  <script>
+    // Replace with your deployed Google Apps Script Web App URL for "Nitin & Akanksha Wedding RSVP Responses V2"
+    const GOOGLE_SHEETS_WEBAPP_URL = '';
+
+    const audioEl = document.getElementById('bg-audio');
+    const toggleBtn = document.getElementById('toggle-music-btn');
+    const musicLabel = document.getElementById('music-label');
+    const musicBar = document.getElementById('music-bar');
+    const petalLayer = document.getElementById('petal-layer');
+    let isPlaying = false;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function spawnPetals(count = 16) {
+      if (prefersReducedMotion) return;
+      const symbols = ['✿', '❀', '♥', '✦'];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('span');
+        el.className = 'petal';
+        el.textContent =
